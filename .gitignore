@@ -1,0 +1,21 @@
+# Python virtual environment and bytecode (created by setup.sh)
+.venv/
+__pycache__/
+*.py[cod]
+
+# Build output: setup.sh builds Dictate.app from Dictate.swift + transcriber.py
+Dictate.app/
+
+# Separate projects that live in this folder, each with its own repository
+MYNA/
+OWL/
+KBFX/
+
+# Local settings written by the menu bar app
+config.json
+
+# macOS / editors / logs
+.DS_Store
+.vscode/
+.idea/
+*.log
