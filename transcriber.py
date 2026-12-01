@@ -223,7 +223,7 @@ def load(key):
     model_key = key
     print(f"[transcriber] loaded {name} on {model.model.device}", flush=True)
     # Warm-up pass while the user is still talking, so the real request doesn't pay first-run costs.
-    list(model.transcribe(np.zeros(SR, np.float32), language="en", beam_size=5)[0])
+    list(model.transcribe(np.zeros(SR, np.float32), language="en", beam_size=1)[0])
 
 
 def language_for(d, audio):
@@ -258,7 +258,7 @@ def transcribe(d, audio):
     prompt = " ".join(p for p in (prompt, context) if p) or None
     # temperature=0: no re-decoding fallback. Repetitive speech ("no, no, no") otherwise triggers up to 6
     # retries per 30 s window (measured: 72 s -> 8.5 s for a 60 s clip, same text).
-    segments, _ = model.transcribe(audio, language=language, initial_prompt=prompt, beam_size=5, temperature=0.0,
+    segments, _ = model.transcribe(audio, language=language, initial_prompt=prompt, beam_size=1, temperature=0.0,
                                    vad_filter=True, without_timestamps=True)
     text = " ".join(s.text.strip() for s in segments).strip()
     if text:
