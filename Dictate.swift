@@ -549,6 +549,8 @@ final class App: NSObject, NSApplicationDelegate {
         }
         p.arguments = [script]
         var env = ProcessInfo.processInfo.environment
+        env["MallocLargeCache"] = "0"       // return freed model-loading buffers to the OS (~400 MB less)
+        env["MallocSpaceEfficient"] = "1"
         env["PYTHONUNBUFFERED"] = "1"
         p.environment = env
         let inPipe = Pipe(), outPipe = Pipe()
