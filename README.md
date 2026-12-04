@@ -1,6 +1,38 @@
-# Dictate
+<p align="center">
+  <img src="assets/banner.svg" alt="Dictate: free, offline push-to-talk dictation for macOS" width="100%">
+</p>
 
-A local, push-to-talk dictation tool for macOS that works like Wispr Flow. It uses faster-whisper running on your own Mac.
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-4ADE80?style=flat-square" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/macOS-13%2B-E9ECEE?style=flat-square&logo=apple&logoColor=white" alt="macOS 13 or later">
+  <img src="https://img.shields.io/badge/runs-100%25%20offline-4ADE80?style=flat-square" alt="runs fully offline">
+  <img src="https://img.shields.io/badge/Swift-menu%20bar%20app-F05138?style=flat-square&logo=swift&logoColor=white" alt="Swift">
+  <img src="https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.12">
+  <img src="https://img.shields.io/badge/faster--whisper-on%20device-7DD3FC?style=flat-square" alt="faster-whisper on device">
+</p>
+
+<p align="center">
+  <b>Talk instead of type, in any app on your Mac.</b><br>
+  Hold a key, speak, let go. Whisper runs on your Mac, so your voice never leaves it.
+</p>
+
+<p align="center">
+  <a href="#install">Install</a> · <a href="#usage">Usage</a> · <a href="#how-it-stays-fast">How it stays fast</a> · <a href="#configuration">Configuration</a> · <a href="#troubleshooting">Troubleshooting</a>
+</p>
+
+<p align="center">
+  <img src="assets/demo.gif" alt="Demo: holding Control and speaking into a chat app; a Hinglish reply and an English reply are pasted and sent" width="100%">
+</p>
+
+## The problem it solves
+Typing long messages, prompts and emails is slow. Cloud dictation apps are fast, but they process your voice on remote servers and often charge a subscription. Built-in dictation can struggle with Indian English, Hinglish and the names you actually use at work.
+
+Dictate is a free, offline, open-source alternative to cloud dictation apps like Wispr Flow. It runs [faster-whisper](https://github.com/SYSTRAN/faster-whisper) on your own Mac:
+- **Private by design.** Audio never leaves your machine, and it works with no internet once the models are downloaded.
+- **One key, any app.** Hold a key, speak, let go, and the text lands in whatever app has focus.
+- **Speaks your language.** English (US and India), Hindi, and Hinglish written in English letters, plus a custom word list for names and jargon.
+- **Fast on long dictations.** It transcribes while you talk, so text appears about 1 s after you let go, even after a 2-minute dictation.
+- **Light.** The app idles at about 15 MB. The model loads only when you press the key and exits when you stop using it.
 
 **Hold Left Control → speak → release.** The text is pasted into whatever app has focus. Pressing Return afterwards is optional.
 
@@ -62,7 +94,7 @@ Hold the hotkey (Left Control by default), speak, and let go. While you hold it,
 - **Start at login**
 
 ### Type while speaking
-With this on, each phrase is typed into the focused app while you're still talking, about 1–1.5 s after you pause. When you let go, only the last phrase is typed, and then Return is pressed if Submit is on. The words are the same as with it off (the same phrases are transcribed with the same context; only when they appear changes).
+With this on, each phrase is typed into the focused app while you're still talking, about 1 to 1.5 s after you pause. When you let go, only the last phrase is typed, and then Return is pressed if Submit is on. The words are the same as with it off (the same phrases are transcribed with the same context; only when they appear changes).
 - The text is typed as keystrokes, not pasted, so your clipboard isn't touched. The held Control key doesn't turn it into shortcuts.
 - Text that's already typed isn't corrected later. Dictate never deletes what it typed.
 - If you switch to another app while talking, typing stops there, and everything not typed yet is pasted into the app that has focus when you let go.
@@ -137,7 +169,7 @@ Everything goes to `~/Library/Logs/Dictate.log`: app messages start with `[dicta
 | Part | What it does | Memory |
 |---|---|---|
 | `Dictate.swift` → Dictate.app | Native menu bar app, keyboard hook, mic, paste. Always running, event-driven, no polling. | ~15 MB, 0% CPU |
-| `transcriber.py` | faster-whisper. Starts when you press the hotkey, loads the model and transcribes while you talk. Exits after the idle timeout. | `small` on CPU: ~290–340 MB · on GPU: ~590 MB |
+| `transcriber.py` | faster-whisper. Starts when you press the hotkey, loads the model and transcribes while you talk. Exits after the idle timeout. | `small` on CPU: 290 to 340 MB · on GPU: ~590 MB |
 
 Other tricks:
 - The model process runs with `MallocLargeCache=0` and `MallocSpaceEfficient=1`. These make macOS's allocator hand the model-loading buffers back to the system: about 1 GB drops to about 290 MB on CPU, with no speed loss.
@@ -148,10 +180,10 @@ Other tricks:
 Hinglish works by decoding Hindi as English after a short romanized-Hindi prompt, which makes Whisper write Hindi in Latin letters. It is more accurate than converting Devanagari output, and as fast as English. With **Hindi + Hinglish**, English and mixed sentences also come out right, so it's the fastest choice if you switch between the two; Auto-detect adds a language-detection pass (about 0.8 s) on the first phrase, usually while you are still talking.
 
 ## How it stays fast
-Transcribing a whole recording after you let go takes time in proportion to its length: about 5 s for a minute and about 10–13 s for two minutes with `small` on CPU. So Dictate transcribes while you talk instead:
+Transcribing a whole recording after you let go takes time in proportion to its length: about 5 s for a minute and about 10 to 13 s for two minutes with `small` on CPU. So Dictate transcribes while you talk instead:
 - Each time you pause for at least 0.25 s after 4 s or more of speech, the finished phrase is transcribed in the background. When you let go, only the last phrase is left.
 - Auto-detect decides the language once, on the first phrase, and keeps it for the rest of the dictation.
-- Each phrase gets the text before it as context, as a whole-clip pass would, so the words match transcribing the whole recording (0–6 of 323 words differed in English tests; Hinglish differed only in spelling variants).
+- Each phrase gets the text before it as context, as a whole-clip pass would, so the words match transcribing the whole recording (0 to 6 of 323 words differed in English tests; Hinglish differed only in spelling variants).
 - The model uses 6 CPU threads: as fast as all 10 on a quiet Mac, and much steadier when other apps are busy.
 
 Time from release to pasted text with `small` on CPU (measured on a MacBook Air M4):
@@ -160,7 +192,22 @@ Time from release to pasted text with `small` on CPU (measured on a MacBook Air 
 |---|---|---|
 | 5 s | ~1.0 s (Auto-detect ~2.4 s) | ~1.0 s |
 | 30 s | ~3.3 s (Auto-detect ~4.7 s) | ~1.2 s |
-| 60 s | ~5.4 s (Auto-detect ~7.0 s) | ~1.1–1.5 s |
-| 2 min | ~10–13 s | ~1.0–1.4 s |
+| 60 s | ~5.4 s (Auto-detect ~7.0 s) | ~1.1 to 1.5 s |
+| 2 min | ~10 to 13 s | ~1.0 to 1.4 s |
 
 The GPU option takes about 0.7 s. If something else keeps the CPU busy (a big build, another model), it can take longer.
+
+## Acknowledgements
+- [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (MIT) and [CTranslate2](https://github.com/OpenNMT/CTranslate2) (MIT) run the model.
+- [Whisper](https://github.com/openai/whisper) model weights by OpenAI (MIT).
+
+## Contributing
+Issues and pull requests are welcome. For bugs, include the relevant lines from `~/Library/Logs/Dictate.log`, your Mac model and your macOS version.
+
+## Disclaimer and trademarks
+Dictate is provided as is, without warranty of any kind (see [LICENSE](LICENSE)).
+
+Wispr Flow is a trademark of its respective owner. Apple, Mac and macOS are trademarks of Apple Inc. Dictate is an independent project. It is not affiliated with, endorsed by or sponsored by Wispr, Apple or the makers of any product named here. Other product names appear only to describe what Dictate can be used instead of.
+
+## License
+[MIT](LICENSE) © 2026 Uday Arora
